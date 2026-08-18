@@ -6,4 +6,4 @@ j'ai choisi ces tables car en vue de l'interface proposer ces derniers été né
 Dans les entity , les concepts qui y sont utilisés sont 
 -classe : qui la correspondance de tableau en base de donée.
 -Private :qui permet le limiter les modifier des ces attributs au classe assigné
--GETTER
+-GETTER et SETTER 
