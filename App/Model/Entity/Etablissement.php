@@ -1,15 +1,13 @@
 <?php
 require_once "Inscription.php";
-class Etablissements
+class Etablissement
 {
     private int $id;
-    private string $nomEtablissement;
-    private ?Inscription $inscription;
+    private string $nom;
 
-    public function __construct(int $id = 0, string $nomEtablissement = "", ?Inscription $inscription = null) {
-        $this->id = $id;
-        $this->nomEtablissement = $nomEtablissement;
-        $this->inscription = $inscription;
+    public function __construct(string $nom)
+    {
+        $this->nom = $nom;
     }
 
     public function getId(): int
@@ -17,14 +15,9 @@ class Etablissements
         return $this->id;
     }
 
-    public function getNomEtablissement(): string
+    public function getAnnee(): string
     {
-        return $this->nomEtablissement;
-    }
-
-    public function getInscription(): ?Inscription
-    {
-        return $this->inscription;
+        return $this->nom;
     }
 
     public function setId(int $id): void
@@ -32,13 +25,13 @@ class Etablissements
         $this->id = $id;
     }
 
-    public function setNomEtablissement(string $nomEtablissement): void
+    public function setnom(string $nom): void
     {
-        $this->nomEtablissement = $nomEtablissement;
+        $this->nom = $nom;
     }
 
-    public function setInscription(?Inscription $inscription): void
+    public static function toEntity(\stdClass $obj): Etablissement
     {
-        $this->inscription = $inscription;
+        return new Etablissement(nom: $obj->nometablissement);
     }
 }

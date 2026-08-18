@@ -1,35 +1,37 @@
 <?php
 
-class Classes {
+class Classe
+{
     private int $id;
-    private string $nomclasse;
+    private string $nom;
 
-    public function __construct(int $id = 0, string $nomclasse = "") {
-        $this->id = $id;
-        $this->nomclasse = $nomclasse;
-
+    public function __construct(string $nom)
+    {
+        $this->nom = $nom;
     }
-
 
     public function getId(): int
     {
         return $this->id;
     }
 
-    public function getNomClasse(): int
+    public function getNom(): string
     {
-        return $this->nomClasse;
+        return $this->nom;
     }
 
-    public function setNomClasse(string $nomClasse): void
-    {
-        $this->nom = $nomClasse;
-    }
-
-     public function setId(int $id): void
+    public function setId(int $id): void
     {
         $this->id = $id;
     }
-    
 
+    public function setNom(string $nom): void
+    {
+        $this->nom = $nom;
+    }
+
+    public static function toEntity(\stdClass $obj): Classe
+    {
+        return new Classe(nom: $obj->nomClasse);
+    }
 }

@@ -1,23 +1,20 @@
 <?php
 require_once "Eleve.php";
-require_once "AnneeScolaire.php";
+require_once "AnneScolaire.php";
 require_once "Classe.php";
-require_once "Statut.php";
 
-class Inscriptions
+class Inscription
 {
     private int $id;
-    private Eleves $eleve;
-    private AnneeScolaires $anneeScolaire;
-    private Classes $classe;
-    private Statuts $statut;
+    private Eleve $eleve;
+    private Classe $classe;
+    private Annescolaire $annescolaire;
 
-    public function __construct(int $id = 0, ?Eleve $eleve = null, ?AnneeScolaire $anneeScolaire = null,?Classe $classe = null, ?Statuts $statut=null) {
-        $this->id = $id;
+    public function __construct(Eleve $eleve, Classe $classe, Annescolaire $annescolaire)
+    {
         $this->eleve = $eleve;
-        $this->anneeScolaire = $anneeScolaire;
         $this->classe = $classe;
-        $this->statut = $statut;
+        $this->annescolaire = $annescolaire;
     }
 
     public function getId(): int
@@ -25,23 +22,19 @@ class Inscriptions
         return $this->id;
     }
 
-    public function getEleve(): ?Eleve
+    public function getEleve(): Eleve
     {
         return $this->eleve;
     }
 
-    public function getAnneeScolaire(): ?AnneeScolaire
-    {
-        return $this->anneeScolaire;
-    }
-
-    public function getClasse(): ?Classe
+    public function getClasse(): Classe
     {
         return $this->classe;
     }
-    public function getStatut(): ?Statuts
+
+    public function getAnnescoalire(): Annescolaire
     {
-        return $this->statut;
+        return $this->annescolaire;
     }
 
     public function setId(int $id): void
@@ -54,18 +47,24 @@ class Inscriptions
         $this->eleve = $eleve;
     }
 
-    public function setAnneeScolaire(AnneeScolaire $anneeScolaire): void
-    {
-        $this->anneeScolaire = $anneeScolaire;
-    }
-
     public function setClasse(Classe $classe): void
     {
         $this->classe = $classe;
     }
 
-    public function setStatut(Statuts $statut): void
+    public function setAnnescolaire(Annescolaire $annescolaire): void
     {
-        $this->statut = $statut;
+        $this->annescolaire = $annescolaire;
+    }
+
+    public static function toEntity(\stdClass $obj): Inscription
+    {
+        $inscription = new Inscription(
+            Eleve::toEntity($obj),
+            Classe::toEntity($obj),
+            Annescolaire::toEntity($obj)
+        );
+        $inscription->setId((int) $obj->id);
+        return $inscription;
     }
 }

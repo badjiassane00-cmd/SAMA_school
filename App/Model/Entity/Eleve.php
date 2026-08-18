@@ -1,15 +1,16 @@
 <?php
 require_once "Tuteur.php";
-class Eleves
+
+class Eleve
 {
     private int $id;
     private string $nom;
     private string $prenom;
     private string $matricule;
-    private Tuteurs $tuteur;
+    private Tuteur $tuteur;
 
-    public function __construct(int $id = 0, string $nom = "", string $prenom = "", string $matricule = "",Tuteur $tuteur) {
-        $this->id = $id;
+    public function __construct(string $nom, string $prenom, string $matricule, Tuteur $tuteur)
+    {
         $this->nom = $nom;
         $this->prenom = $prenom;
         $this->matricule = $matricule;
@@ -36,7 +37,7 @@ class Eleves
         return $this->matricule;
     }
 
-     public function getTuteur(): Tuteur
+    public function getTuteur(): Tuteur
     {
         return $this->tuteur;
     }
@@ -61,8 +62,18 @@ class Eleves
         $this->matricule = $matricule;
     }
 
-      public function setTuteur(Tuteur $tuteur): void
+    public function setTuteur(Tuteur $tuteur): void
     {
         $this->tuteur = $tuteur;
+    }
+
+    public static function toEntity(\stdClass $obj): self
+    {
+        return new self(
+            nom: $obj->nom,
+            prenom: $obj->prenom,
+            matricule: $obj->matricule,
+            tuteur: Tuteur::toEntity($obj)
+        );
     }
 }

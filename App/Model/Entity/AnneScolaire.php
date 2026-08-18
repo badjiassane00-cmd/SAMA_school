@@ -1,17 +1,15 @@
 <?php
 
-class AnneeScolaires
+class Annescolaire
 {
     private int $id;
-    private string $nom;
-    private DateTime $date;
-    private int $actif;
+    private string $annee;
+    private int $estActif;
 
-    public function __construct(int $id = 0, string $nom = "", ?DateTime $date = null, int $actif = 0) {
-        $this->id = $id;
-        $this->nom = $nom;
-        $this->date = $date ?? new DateTime();
-        $this->actif = $actif;
+    public function __construct(string $annee, int $estActif = 0)
+    {
+        $this->annee = $annee;
+        $this->estActif = $estActif;
     }
 
     public function getId(): int
@@ -19,19 +17,14 @@ class AnneeScolaires
         return $this->id;
     }
 
-    public function getNom(): string
+    public function getAnnee(): string
     {
-        return $this->nom;
+        return $this->annee;
     }
 
-    public function getDate(): DateTime
+    public function getEstActif(): int
     {
-        return $this->date;
-    }
-
-    public function getActif(): int
-    {
-        return $this->actif;
+        return $this->estActif;
     }
 
     public function setId(int $id): void
@@ -39,18 +32,21 @@ class AnneeScolaires
         $this->id = $id;
     }
 
-    public function setNom(string $nom): void
+    public function setAnnee(string $annee): void
     {
-        $this->nom = $nom;
+        $this->annee = $annee;
     }
 
-    public function setDate(DateTime $date): void
+    public function setEstActif(int $estActif): void
     {
-        $this->date = $date;
+        $this->estActif = $estActif;
     }
 
-    public function setActif(int $actif): void
+    public static function toEntity(\stdClass $obj): Annescolaire
     {
-        $this->actif = $actif;
+        return new Annescolaire(
+            annee: $obj->nom,
+            estActif: (int) $obj->actif
+        );
     }
 }

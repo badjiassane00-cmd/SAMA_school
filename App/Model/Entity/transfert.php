@@ -1,47 +1,45 @@
 <?php
 require_once "Inscription.php";
 
-class Utilisateurs {
+class Transfert
+{
     private int $id;
     private string $typeTransfert;
-    private Inscriptions $inscription;
+    private Inscription $inscription;
 
-    public function __construct(int $id = 0, string $typeTransfert = "",?Inscriptions $inscription=null) {
-        $this->id = $id;
-        $this->role = $typeTransfert;
+    public function __construct(string $typeTransfert, Inscription $inscription)
+    {
+        $this->typeTransfert = $typeTransfert;
         $this->inscription = $inscription;
-
     }
-
 
     public function getId(): int
     {
         return $this->id;
     }
 
-    public function getTypeTransfert(): int
+    public function getTypeTransfert(): string
     {
         return $this->typeTransfert;
     }
 
-     public function getInscription(): ?Inscriptions
+    public function getInscription(): Inscription
     {
         return $this->inscription;
     }
 
-    public function setInscription(Inscriptions $inscription): Inscriptions
-    {
-        $this->nom = $inscription;
-    }
-
-     public function setId(int $id): void
+    public function setId(int $id): void
     {
         $this->id = $id;
     }
-      public function setTypeTransfert(string $typeTransfert): void
-    {
-        $this->id = $id;
-    }
-    
 
+    public function setTypeTransfert(string $typeTransfert): void
+    {
+        $this->typeTransfert = $typeTransfert;
+    }
+
+    public function setInscription(Inscription $inscription): void
+    {
+        $this->inscription = $inscription;
+    }
 }

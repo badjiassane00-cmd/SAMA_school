@@ -1,24 +1,27 @@
 <?php
 require_once "Role.php";
 
-class Utilisateur {
-    public int $id;
-    public string $nom;
-    public string $prenom;
-    public string $email;
-    public string $password;
-    public Roles $role;
+class Utilisateur
+{
+    private int $id;
+    private string $nom;
+    private string $prenom;
+    private string $telephone;
+    private string $email;
+    private string $password;
+    private Role $role;
 
-    public function __construct(int $id = 0, string $nom = "", string $prenom = "", string $email = "", string $password = "", ?Role $role = null) {
-        $this->id = $id;
+    public function __construct(string $nom, string $prenom, string $telephone, string $email, string $password, Role $role)
+    {
         $this->nom = $nom;
         $this->prenom = $prenom;
+        $this->telephone = $telephone;
         $this->email = $email;
         $this->password = $password;
-        $this->role = $role ;
+        $this->role = $role;
     }
 
-     public function getId(): int
+    public function getId(): int
     {
         return $this->id;
     }
@@ -33,21 +36,27 @@ class Utilisateur {
         return $this->prenom;
     }
 
+    public function getTelephone(): string
+    {
+        return $this->telephone;
+    }
+
     public function getEmail(): string
     {
         return $this->email;
     }
-     public function getPassword(): string
+
+    public function getPassword(): string
     {
         return $this->password;
     }
 
-    public function getRole(): Roles
+    public function getRole(): Role
     {
         return $this->role;
     }
 
-     public function setId(int $id): void
+    public function setId(int $id): void
     {
         $this->id = $id;
     }
@@ -62,22 +71,35 @@ class Utilisateur {
         $this->prenom = $prenom;
     }
 
+    public function setTelephone(string $telephone): void
+    {
+        $this->telephone = $telephone;
+    }
+
     public function setEmail(string $email): void
     {
         $this->email = $email;
     }
+
     public function setPassword(string $password): void
     {
         $this->password = $password;
     }
-      public function setRole(Roles $role): void
+
+    public function setRole(Role $role): void
     {
         $this->role = $role;
     }
 
-
-
-  
-
-  
+    public static function toEntity(\stdClass $obj): self
+    {
+        return new self(
+            nom: $obj->nom,
+            prenom: $obj->prenom,
+            telephone: $obj->telephone,
+            email: $obj->email,
+            password: $obj->password,
+            role: Role::toEntity($obj)
+        );
+    }
 }

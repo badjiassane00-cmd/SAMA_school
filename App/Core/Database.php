@@ -2,94 +2,51 @@
 
 class Database
 {
-    private static ?self $instance = null;
-    private static ?PDO $pdo = null;
 
-    private function __construct()
-    {
-    }
+    private function __construct(){}
 
-    public static function getInstance(): self
+    private static function getInstance(): \PDO | null
     {
-        if (self::$instance === null) {
-            self::$instance = new self();
+        try {
+            $instance = null;
+            $dsn = "pgsql:host=localhost;dbname=gestion_note_v2";
+            $instance = new \PDO($dsn, "postgres", "postgres");
+            $instance->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
+            return $instance;
+        } catch (\PDOException $e) {
+            error_log("Connexion PostgreSQL échouée : " . $e->getMessage());
+            return null;
         }
-
-        return self::$instance;
     }
 
-    public function connexion(): PDO
+    public static function query(string $sql, bool $single = true): mixed
     {
-        if (self::$pdo === null) {
-            try {
-              
-                self::$pdo = new PDO(
-                    "pgsql:host=localhost;dbname=note;port=5432",
-                    "postgres",
-                    "narutobadji"
-                );
-
-                self::$pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-                self::$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-            } catch (PDOException $ex) {
-                
-                $databasePath = dirname(__DIR__, 2) . '/erp.db';
-
-                self::$pdo = new PDO("sqlite:" . $databasePath);
-
-                self::$pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-                self::$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            }
-        }
-
-        return self::$pdo;
+        $query = self::getInstance()->query($sql);
+        return $single ? $query->fetch() : $query->fetchAll(\PDO::FETCH_OBJ);
     }
 
-    public function deconnecte(): void
+    private static function prepare(string $sql, array $datas): \PDOStatement
     {
-        self::$pdo = null;
+        $prepare = Database::getInstance()->prepare($sql);
+        $prepare->execute($datas);
+        return $prepare;
     }
 
-    public function query(string $sql, bool $single = true): array
+    public static function executeQuery(string $sql, array $datas, bool $single = true): mixed
     {
-        $query = $this->connexion()->query($sql);
-        $result = $single ? $query->fetch() : $query->fetchAll();
-
-        return $result !== false ? $result : [];
+        $statement = self::prepare($sql, $datas);
+        return $single ? $statement->fetch() : $statement->fetchAll(\PDO::FETCH_OBJ);
     }
 
-    public function prepare(string $sql, array $datas): PDOStatement
+    public static function executeUpdate(string $sql, array $datas): int|string
     {
-        $statement = $this->connexion()->prepare($sql);
-        $statement->execute($datas);
-
-        return $statement;
+        $statement = self::prepare($sql, $datas);
+        return (str_starts_with(strtoupper(trim($sql)), 'INSERT')) ? self::getInstance()->lastInsertId() : $statement->rowCount();
     }
 
-    public function executeQuery(string $sql, array $datas, bool $single = true): array
+    public static function getAllData(string $tableName): array
     {
-        $statement = $this->prepare($sql, $datas);
-        $result = $single ? $statement->fetch() : $statement->fetchAll();
-
-        return $result !== false ? $result : [];
-    }
-
-    public function executeUpdate(string $sql, array $datas): int
-    {
-        $statement = $this->prepare($sql, $datas);
-
-        if (str_starts_with(strtoupper(trim($sql)), 'INSERT')) {
-            return (int) $this->connexion()->lastInsertId();
-        }
-
-        return $statement->rowCount();
-    }
-
-    public function getAllTables(string $nameTable): array
-    {
-        $sql = "SELECT * FROM $nameTable";
-
-        return $this->query($sql, false);
+        $sql = "SELECT * FROM $tableName";
+        return self::query($sql, false);
     }
 }
